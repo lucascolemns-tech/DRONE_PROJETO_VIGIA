@@ -12,8 +12,6 @@ O projeto usa PlatformIO com framework Arduino; a configuração está em `MetaD
 - `src/ESP32/control/`: ESC, PID e filtro de Kalman.
 - `include/ESP32/`: parâmetros comuns da plataforma ESP32.
 
-O ZIP não contém uma implementação STM32. Se essa placa continuar fazendo parte do produto, seu firmware precisa ser recuperado e mantido como alvo separado; esta reorganização não inventa esse código.
-
 | Ambiente | Plataforma | Placa | Seleção de fontes indica |
 | --- | --- | --- | --- |
 | `esp32doit-devkit-v1` | `espressif32` | `esp32doit-devkit-v1` | firmware ESP32 com rede e controle |

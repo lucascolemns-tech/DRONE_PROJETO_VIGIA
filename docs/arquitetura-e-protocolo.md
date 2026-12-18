@@ -3,7 +3,7 @@
 ## Fluxo
 
 1. `INTERFACE_PYTHON` envia linhas ASCII por TCP ao ESP32 na porta `1244`.
-2. O firmware ESP32 executa os módulos de controle/sensores selecionados em `platformio.ini`; este ZIP não contém firmware STM32 nem módulos `COMM_STM`.
+2. O firmware ESP32 executa os módulos de controle e sensores selecionados em `platformio.ini`.
 3. O ESP32 envia telemetria CSV pelo cliente TCP e o código da interface configura vídeo HTTP na porta `81`, caminho `/stream`.
 
 O ambiente PlatformIO atual é `esp32doit-devkit-v1`. Confira a placa física e as conexões documentadas no código antes de qualquer uso; este guia não certifica a montagem real.

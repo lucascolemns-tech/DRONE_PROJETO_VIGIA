@@ -1,6 +1,6 @@
 # DRONE_PROJETO_VIGIA
 
-Projeto experimental de drone com interface de operação em Python e firmware PlatformIO para ESP32. O snapshot atual inclui comunicação de comandos e telemetria, visualização de câmera e módulos de sensores e controle. Este ZIP não contém implementação STM32. O repositório não substitui revisão de engenharia, validação da montagem ou procedimentos de segurança; não contém uma sequência validada de voo.
+Projeto experimental de drone com interface de operação em Python e firmware PlatformIO para ESP32. O sistema reúne comunicação de comandos e telemetria, visualização de câmera e módulos de sensores e controle. O repositório não substitui revisão de engenharia, validação da montagem ou procedimentos de segurança; não contém uma sequência validada de voo.
 
 ## Componentes
 
@@ -8,7 +8,7 @@ Projeto experimental de drone com interface de operação em Python e firmware P
 - [`MetaDroneFirmware/`](MetaDroneFirmware/): firmware PlatformIO para `esp32doit-devkit-v1` (ESP32), organizado por aplicação, voo, conectividade, sensores e controle.
 - [`docs/`](docs/): guias de configuração, arquitetura e limites conhecidos.
 
-A interface envia comandos TCP ao ESP32 na porta `1244`. O firmware contido no ZIP controla os módulos do drone diretamente no ESP32; não há firmware STM32 neste snapshot. A interface configura o stream em `http://<IP_DO_ESP32>:81/stream`. Consulte [arquitetura e protocolo](docs/arquitetura-e-protocolo.md) antes de alterar essas interfaces.
+A interface envia comandos TCP ao ESP32 na porta `1244`. O firmware executa os módulos do drone no ESP32 e fornece telemetria; a interface configura o stream em `http://<IP_DO_ESP32>:81/stream`. Consulte [arquitetura e protocolo](docs/arquitetura-e-protocolo.md) antes de alterar essas interfaces.
 
 ## Requisitos e início rápido
 
