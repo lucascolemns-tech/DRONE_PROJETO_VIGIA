@@ -194,6 +194,7 @@ void MAG_SENSOR::coletarCalibracao(float x, float y, float z)
 bool MAG_SENSOR::finalizarCalibracao()
 {
     //enquanto o magnetômetro é movimentado ele traça "circulos" em cada eixo 
+    const float raio_x = (max_x - min_x) * 0.5f;
     const float raio_y = (max_y - min_y) * 0.5f;
     const float raio_z = (max_z - min_z) * 0.5f;
 

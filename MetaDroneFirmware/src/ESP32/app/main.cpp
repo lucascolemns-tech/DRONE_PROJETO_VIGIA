@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 
-#include "_AUX_ESP_Drone/auxiliar2ESP.h"
-#include "_AUX_ESP_WiFi/auxiliar1ESP.h"
+#include "../flight/auxiliar2ESP.h"
+#include "../connectivity/auxiliar1ESP.h"
 
 AUX_ESP_Drone firmwareDrone;
 AUX_ESP_WiFi firmwareWiFi(firmwareDrone);

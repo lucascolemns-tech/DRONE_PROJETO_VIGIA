@@ -105,7 +105,7 @@ void INTERNET_ESP_H::internet_verificarCliente()
   // (conexão "meio aberta"). Sem isso, a telemetria continuaria indo para o cliente antigo.
   if (server.hasClient())
   {
-    WiFiClient novoCliente = server.available();
+    WiFiClient novoCliente = server.accept();
     if (!novoCliente)
       return;
 

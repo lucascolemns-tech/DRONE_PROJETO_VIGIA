@@ -4,7 +4,7 @@
 #include <Arduino.h>
 
 #include <INTERNET_ESP.h>
-#include "../_AUX_ESP_Drone/auxiliar2ESP.h"
+#include "../flight/auxiliar2ESP.h"
 
 class AUX_ESP_WiFi
 {

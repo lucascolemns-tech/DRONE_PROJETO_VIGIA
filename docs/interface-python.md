@@ -16,7 +16,7 @@ Este procedimento foi derivado da estrutura e dos imports; não foi executado ne
 
 ## Configuração atual
 
-`config.py` lê `META_DRONE_ESP_HOST`, depois `META_DRONE_ESP_IP`, e usa `10.200.79.132` como default. TCP usa porta `1244`; vídeo usa `http://<host>:81/stream`. O cliente de controle é `ferramentas/controle_precision.exe`. Os limites de eixos, defaults de PID e timeout também estão no arquivo; não altere sem revisar impactos no firmware.
+`config.py` lê `META_DRONE_ESP_HOST`, depois `META_DRONE_ESP_IP`, e usa `172.21.118.132` como default neste ZIP. TCP usa porta `1244`; vídeo usa `http://<host>:81/stream`. O cliente de controle é `ferramentas/controle_precision.exe`. Os limites de eixos, defaults de PID e timeout também estão no arquivo; não altere sem revisar impactos no firmware.
 
 `controle_hardware.py` inicia o executável e espera linhas com quatro números separados por vírgula. O repositório inclui `ferramentas/controle.cpp`, mas não documenta uma compilação reproduzível em diferentes toolchains; por isso o `.exe` requerido foi mantido.
 
