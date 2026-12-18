@@ -6,7 +6,20 @@ Dar continuidade ao que foi aprendido durante 2026: registrar decisões e versõ
 
 ## Princípio técnico vigente
 
-O firmware atual do repositório tem um único alvo PlatformIO: `esp32doit-devkit-v1` (ESP32 DevKit V1). O projeto atual não usa STM32. O papel futuro de uma placa ESP32-CAM precisa ser confirmado antes de tratá-la como parte da arquitetura ativa.
+O projeto atual não usa STM32. A arquitetura definida pela equipe tem dois dispositivos ESP32: o ESP32 DevKit V1 para controle de voo e telemetria, e o ESP32-CAM para captura/stream de vídeo. O alvo de firmware disponível no PlatformIO é `esp32doit-devkit-v1`; o servidor ESP32-CAM precisa ser reintegrado ou implementado e os dois endereços Wi-Fi precisam ser configurados separadamente no aplicativo.
+
+## Visão funcional do sistema
+
+O aplicativo Python é a estação de operação e deve estabilizar/monitorar duas conexões pela rede Wi-Fi:
+
+| Dispositivo/entrada | Função pretendida | Caminho esperado | Situação no código atual |
+| --- | --- | --- | --- |
+| ESP32 DevKit V1 | Controle dos motores, sensores e telemetria | TCP `1244`: setpoints vão do aplicativo ao DevKit; telemetria CSV retorna ao aplicativo | Firmware e cliente TCP existem. |
+| ESP32-CAM | Captura e transmissão do vídeo | HTTP/MJPEG `:81/stream` para a janela de câmera Python | Cliente e código histórico de servidor existem; servidor não está no firmware ativo e o IP ainda é compartilhado com o DevKit na configuração. |
+| Controle físico | Entrada manual do operador | Leitor `controle_precision.exe` → mapeamento Python → setpoints TCP | Leitor/mapeamento existem; botão de controle manual na interface está desabilitado e sem callback funcional. |
+| Modelo de IA proposto | Procurar/rastrear uma pessoa na imagem e propor comandos de acompanhamento | Vídeo → inferência → setpoints encaminhados pelo aplicativo ao DevKit | Proposta informada pela equipe; modelo, execução e integração não foram encontrados no checkout. |
+
+O fluxo pretendido é: o aplicativo mostra simultaneamente vídeo e telemetria; em modo manual, envia os eixos do controle; em modo assistido, usa a saída de rastreamento do modelo para gerar comandos. A localização da inferência (no computador que executa Python ou em outro dispositivo) ainda precisa ser definida. A IA não deve comandar o drone até que seleção de modo, limites, supervisão do operador e comportamento em perda de conexão sejam especificados e validados.
 
 ## Prioridade proposta: protótipos como referência e módulos próprios
 
@@ -31,8 +44,10 @@ As frentes abaixo são áreas de planejamento, não tarefas concluídas nem comp
 | Item | Objetivo | Critério de conclusão | Responsável | Estado | Data-alvo |
 | --- | --- | --- | --- | --- | --- |
 | Firmware ESP32 | A definir pela equipe | A definir | A definir | A priorizar | — |
-| Interface e comunicação Wi-Fi | A definir pela equipe | A definir | A definir | A priorizar | — |
-| Integração da câmera | Confirmar se ESP32-CAM faz parte do escopo atual | Decisão e comportamento documentados | A definir | Pendente de decisão | — |
+| Comunicação Wi-Fi dos dois endpoints | Separar o host TCP do DevKit e o host de vídeo da ESP32-CAM; acompanhar estado das conexões | Aplicativo usa endpoints separados e mostra estado de ambos | A definir | Pendente de integração | — |
+| Vídeo da ESP32-CAM | Disponibilizar stream ao aplicativo Python | Stream acessível e visualização verificada em bancada | A definir | Servidor ausente no firmware ativo | — |
+| Controle manual | Concluir seleção/estado do modo e habilitação segura do controle físico | Interface, leitor e transmissão funcionam juntos em validação de bancada definida pela equipe | A definir | Parcial no código; fluxo da interface pendente | — |
+| Acompanhamento por IA | Integrar o modelo proposto para localizar/seguir pessoa sob comando | Modelo identificado, pipeline avaliado e comandos supervisionados em ambiente controlado | A definir | Proposta; implementação pendente | A definir |
 | Estrutura eletrônica e montagem | Revisar organização e documentação da integração | Critérios definidos pela equipe e evidências registradas | A definir | A priorizar | — |
 | Módulos próprios de barômetro e MPU/IMU | Usar os módulos de prototipagem como referência e avaliar placas próprias | Requisitos definidos; protótipos comparados em bancada com evidências registradas | A definir | Prioridade proposta; condicionada à viabilidade | Até o fim de 2027, se viável |
 | Impressão 3D | Comparar novas versões com critérios definidos pela equipe | Versão, alterações e avaliação documentadas | A definir | A priorizar | — |

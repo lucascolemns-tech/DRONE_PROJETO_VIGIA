@@ -56,11 +56,11 @@ As imagens mostram montagens de bancada com fiação, placas, motores, hélice, 
 
 ### Mudança de arquitetura
 
-**Relato da equipe:** após desenvolver a ideia com dois microcontroladores, a equipe preferiu reduzir a complexidade de integração e seguir com uma solução baseada em ESP32 e Wi-Fi.
+**Relato da equipe:** a arquitetura desejada deixou de usar STM32 e passou a separar dois papéis entre dispositivos ESP32: o DevKit V1 controla o drone e fornece telemetria; o ESP32-CAM fornece vídeo. O aplicativo Python deve conectar-se aos dois por Wi-Fi. Assim, a mudança elimina o STM32, mas não significa que câmera e controlador sejam o mesmo dispositivo.
 
-**Histórico atual do repositório:** `MetaDroneFirmware/platformio.ini` declara um único ambiente, `esp32doit-devkit-v1`, e os fontes ativos estão em `MetaDroneFirmware/src/ESP32/`. O projeto atual não utiliza STM32.
+**Histórico atual do repositório:** `MetaDroneFirmware/platformio.ini` declara um único alvo de controle, `esp32doit-devkit-v1`, e os fontes ativos estão em `MetaDroneFirmware/src/ESP32/`. O projeto atual não utiliza STM32.
 
-O ESP32-CAM também aparece no histórico de software: houve código histórico de servidor de câmera e streaming MJPEG, e a interface Python ainda monta uma URL de câmera na porta 81. Porém, a árvore ativa de firmware não contém atualmente o módulo de câmera. Portanto, não está confirmado que o streaming esteja integrado ou funcional na arquitetura atual. ESP32-CAM e ESP32 DevKit V1 são tratados aqui como placas distintas.
+O ESP32-CAM tem papel definido no projeto: fornecer o stream de vídeo para o aplicativo Python. O histórico Git contém código de servidor MJPEG para ESP32-CAM, e a interface atual mantém cliente OpenCV e URL `:81/stream`. Contudo, esse servidor não está na árvore ativa do firmware, e `config.py` ainda usa o mesmo endereço para câmera e DevKit. Portanto, a função pretendida está clara, mas a integração atual entre os dois endpoints ainda está pendente.
 
 ## Software relacionado
 
@@ -75,8 +75,10 @@ Esta documentação registra a trajetória; ela não altera o firmware nem valid
 | Situação | Registro |
 | --- | --- |
 | Documentado | O firmware ativo tem alvo ESP32 `esp32doit-devkit-v1`; o histórico Git contém uma fase anterior com alvos ESP32 e STM32. |
-| Documentado | O histórico contém trabalho anterior de câmera ESP32-CAM; a interface atual ainda configura uma URL de stream. |
-| A confirmar | Se ESP32-CAM continua previsto ou se a câmera foi retirada da arquitetura atual. |
+| Documentado | A arquitetura informada pela equipe usa o ESP32-CAM para vídeo e o DevKit V1 para controle/telemetria, conectados ao aplicativo Python por Wi-Fi. |
+| Em andamento/pendente | O aplicativo mantém o cliente de câmera, mas o firmware ativo não contém o servidor ESP32-CAM e a configuração usa um único IP para ambos. |
+| Em andamento/pendente | O código de leitura de controle e envio de setpoints existe; o botão manual na interface está desabilitado e sem ação. |
+| Proposto, não implementado no checkout | Acompanhamento de pessoa a partir de um modelo de IA informado pela equipe; não há modelo ou integração no repositório. |
 | A confirmar | Datas, versões dos modelos de impressão e ordem exata das fotografias. |
 | Não validado por estas evidências | Funcionamento elétrico, estabilidade mecânica, testes com motores, integração da câmera e voo. |
 

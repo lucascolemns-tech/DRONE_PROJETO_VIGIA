@@ -1,6 +1,6 @@
 # DRONE_PROJETO_VIGIA
 
-Projeto experimental de drone com interface de operação em Python e firmware PlatformIO para ESP32. O sistema reúne comunicação de comandos e telemetria, visualização de câmera e módulos de sensores e controle. O repositório não substitui revisão de engenharia, validação da montagem ou procedimentos de segurança; não contém uma sequência validada de voo.
+Projeto experimental de drone com controle de voo e telemetria no ESP32 DevKit V1, câmera ESP32-CAM e aplicativo de operação em Python. A arquitetura desejada conecta telemetria e vídeo por Wi-Fi ao aplicativo. O repositório ainda não implementa toda essa integração; o estado atual está detalhado em [arquitetura e comunicação](docs/arquitetura-e-protocolo.md). Este repositório não substitui revisão de engenharia, validação da montagem ou procedimentos de segurança e não contém uma sequência validada de voo.
 
 ## Componentes
 
@@ -13,7 +13,7 @@ Projeto experimental de drone com interface de operação em Python e firmware P
 - [Histórico do desenvolvimento em 2026](2026/README.md)
 - [Planejamento aberto para 2027](2027/README.md)
 
-A interface envia comandos TCP ao ESP32 na porta `1244`. O firmware executa os módulos do drone no ESP32 e fornece telemetria; a interface configura o stream em `http://<IP_DO_ESP32>:81/stream`. Consulte [arquitetura e protocolo](docs/arquitetura-e-protocolo.md) antes de alterar essas interfaces.
+A interface Python deve receber telemetria e enviar setpoints ao DevKit V1 por TCP na porta `1244`, além de abrir o vídeo do ESP32-CAM em `http://<IP_DA_CAMERA>:81/stream`. Hoje `config.py` usa um único host para os dois endereços, e o firmware ativo não contém o servidor de câmera; esses pontos de integração ainda precisam ser implementados e validados.
 
 ## Requisitos e início rápido
 
