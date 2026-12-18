@@ -1,0 +1,5 @@
+adafruit/Adafruit HMC5883 Unified@^1.2.0
+madhephaestus/ESP32Servo@^3.0.6
+adafruit/Adafruit Unified Sensor@^1.1.15
+https://github.com/Every-Flavor-Robotics/Adafruit_AHRS.git
+https://github.com/r-downing/AutoPID.git

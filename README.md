@@ -1,0 +1,39 @@
+# DRONE_PROJETO_VIGIA
+
+Projeto experimental de drone com interface de operação em Python e firmwares PlatformIO para ESP32 e STM32. O código inclui comunicação de comandos e telemetria, visualização de câmera e módulos de sensores e controle. Este repositório não substitui revisão de engenharia, validação da montagem ou procedimentos de segurança; não contém uma sequência validada de voo.
+
+## Componentes
+
+- [`INTERFACE_PYTHON/`](INTERFACE_PYTHON/): interface gráfica, controle externo, câmera, gráficos e comunicação TCP.
+- [`MetaDroneFirmware/`](MetaDroneFirmware/): snapshot PlatformIO para `esp32doit-devkit-v1` (ESP32).
+- [`docs/`](docs/): guias de configuração, arquitetura e limites conhecidos.
+
+A interface envia comandos TCP ao ESP32 na porta `1244`. O firmware contido no ZIP controla os módulos do drone diretamente no ESP32; não há firmware STM32 neste snapshot. A interface configura o stream em `http://<IP_DO_ESP32>:81/stream`. Consulte [arquitetura e protocolo](docs/arquitetura-e-protocolo.md) antes de alterar essas interfaces.
+
+## Requisitos e início rápido
+
+É necessário Python 3 com Tk/Tcl, as dependências de [`INTERFACE_PYTHON/requirements.txt`](INTERFACE_PYTHON/requirements.txt), e PlatformIO para compilar o firmware.
+
+```powershell
+cd INTERFACE_PYTHON
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Firmware, a partir da raiz:
+
+```sh
+pio run -d MetaDroneFirmware -e esp32doit-devkit-v1
+```
+
+Os comandos de instalação/compilação não foram executados nesta organização. Não faça upload sem seguir procedimentos aprovados pela equipe e conferir o hardware real.
+
+## Configuração e limites conhecidos
+
+O host ESP32 pode ser definido por `META_DRONE_ESP_HOST` ou, por compatibilidade, `META_DRONE_ESP_IP`; o default no código é `10.200.79.132`. A interface usa `ferramentas/controle_precision.exe`, mantido porque é referenciado em `config.py`.
+
+As pastas `INTERFACE_PYTHON/` e `MetaDroneFirmware/` foram substituídas pelos arquivos dos ZIPs da raiz. O ZIP do firmware inclui `.pio` e dependências/builds gerados; os caches e binários Python também foram mantidos. Apenas os diretórios administrativos `.git` embutidos em oito dependências PlatformIO foram retirados, para que o Git versionasse os arquivos das dependências em vez de criar referências a submódulos indisponíveis. Foi acrescentado `INTERFACE_PYTHON/requirements.txt` com as bibliotecas externas importadas pela interface. O firmware indica `esp32doit-devkit-v1`; confira a placa física antes de compilar ou gravar. Consulte [interface Python](docs/interface-python.md), [firmware](docs/firmware.md) e [arquitetura e protocolo](docs/arquitetura-e-protocolo.md).
+
+Não foram executados testes, compilação, inicialização, upload ou operação de hardware.

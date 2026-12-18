@@ -1,5 +1,3 @@
-#include <AutoPID.h>
-
 #ifndef PID_H
 #define PID_H
 
@@ -13,6 +11,7 @@ public:
     double GetM2();
     double GetM3();
     double GetM4();
+    void GetCorrections(double &x, double &y, double &z, double &h) const;
 
     void Reset();
     void Input(double Xi, double Yi, double Zi, double Hi);
@@ -26,10 +25,17 @@ public:
     void SetBaseThrottle(double Throttle);
 
 private:
-    AutoPID XAnglePD;
-    AutoPID YAnglePD;
-    AutoPID ZAnglePD;
-    AutoPID HeightPD;
+    struct AxisState
+    {
+        double integral = 0.0;
+        double previousInput = 0.0;
+        bool initialized = false;
+    };
+
+    static double updateAxis(bool active, double input, double setpoint,
+                             double kp, double ki, double kd,
+                             double outputMin, double outputMax,
+                             double dt, AxisState &state);
 
     double Xinput = 0.0, Xsetpoint = 0.0, Xoutput = 0.0;
     double Yinput = 0.0, Ysetpoint = 0.0, Youtput = 0.0;
@@ -40,6 +46,9 @@ private:
     double YKp = 0.0, YKi = 0.0, YKd = 0.0;
     double ZKp = 0.0, ZKi = 0.0, ZKd = 0.0;
     double HKp = 0.0, HKi = 0.0, HKd = 0.0;
+
+    AxisState XState, YState, ZState, HState;
+    unsigned long lastRunMs = 0;
 
     unsigned long PIDPeriod = 10;
 

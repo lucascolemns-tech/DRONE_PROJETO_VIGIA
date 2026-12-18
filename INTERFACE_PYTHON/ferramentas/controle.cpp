@@ -10,7 +10,7 @@
 
 int funcaonormalizar(SHORT valorBruto)
 {
-    if (abs(valorBruto) < ZONAMORTA)
+    if (abs(valorBruto) < ZONAMORTA) //zona morta é o local onde os inputs são ignorados
         return 0;
 
     float valor = (float)valorBruto / 32767.00f;
@@ -20,7 +20,7 @@ int funcaonormalizar(SHORT valorBruto)
 int main()
 {
     XINPUT_STATE estado;
-    ZeroMemory(&estado, sizeof(XINPUT_STATE));
+    ZeroMemory(&estado, sizeof(XINPUT_STATE)); //chamado da biblioteca XInput para zerar a memória do estado do controle
 
     std::cout << "MEXA OS ANALOGICOS DO CONTROLE!!!\n";
     std::cout.flush();
@@ -29,7 +29,7 @@ int main()
     {
         if (XInputGetState(0, &estado) == ERROR_SUCCESS)
         {
-            SHORT lx = estado.Gamepad.sThumbLX;
+            SHORT lx = estado.Gamepad.sThumbLX; //recebe valores controle
             SHORT ly = estado.Gamepad.sThumbLY;
             SHORT rx = estado.Gamepad.sThumbRX;
             SHORT ry = estado.Gamepad.sThumbRY;
@@ -39,7 +39,7 @@ int main()
             int nrx = funcaonormalizar(rx);
             int nry = funcaonormalizar(ry);
 
-            std::cout << nlx << "," << nly << "," << nrx << "," << nry << "\n";
+            std::cout << nlx << "," << nly << "," << nrx << "," << nry << "\n"; //printa os valores normalizados dos analógicos do controle
             std::cout.flush();
         }
         else

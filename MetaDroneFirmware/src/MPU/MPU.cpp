@@ -95,18 +95,18 @@ bool MPU6500::inicializar()
   pinMode(CS_MPU, OUTPUT);
   digitalWrite(CS_MPU, HIGH);
 
-  SPI.begin();
+  SPI.begin(PINO_SCK, PINO_MISO, PINO_MOSI, CS_MPU);
 
   uint8_t who_am_i = lerRegistrador(MODELO_MPU); // o who_am_i indica o endereço do chip do mpu
-  #if defined(STM32_DEBUG_UART)
+  #if defined(ESP32_DEBUG_SERIAL)
     Serial.print("MPU6500 SPI WHO_AM_I=0x");
-    if (who_am_i < 0x10) Serial.print("0"); //serve para evitar confusão, se o valor é menor em hex fica por ex 0x9 ao invés de 0x09
+    if (who_am_i < 0x10) Serial.print("0"); // serve para evitar confusão, se o valor é menor em hex fica por ex 0x9 ao invés de 0x09
     Serial.println(who_am_i, HEX);
   #endif
     
   if (who_am_i != MPU_ID)
       return false;
-  //escreve as configurações 
+  // Escreve as configurações 
   escreverRegistrador(PWR_MGMT_1, 0x01);
   escreverRegistrador(PWR_MGMT_2, 0x00);
   escreverRegistrador(ACCEL_CONFIG, 0x00);
@@ -147,7 +147,7 @@ void MPU6500::rotacionarPorQuaternario(
 
 void MPU6500::MPUcalculos(float mag_x, float mag_y, float mag_z, bool mag_valido)
 {
-  //gerenciamento do tempo, a variável tempo percorre em micro-segundos
+  // Gerenciamento do tempo, a variável tempo percorre em micro-segundos
   static unsigned long tempo_antes = 0;
   unsigned long tempo_agora = micros();
   if (tempo_antes == 0) { tempo_antes = tempo_agora; return; }
@@ -155,16 +155,16 @@ void MPU6500::MPUcalculos(float mag_x, float mag_y, float mag_z, bool mag_valido
   tempo_antes = tempo_agora;
   if (dt <= 0.0f || dt > 0.1f) { return; }
 
-  //conversão dos valores obtidos dos registradores + relação com gravidade terrestre
+  // Conversão dos valores obtidos dos registradores + relação com gravidade terrestre
   float ax_g = (float)acc_x / 16384.0f; 
   float ay_g = (float)acc_y / 16384.0f;
   float az_g = (float)acc_z / 16384.0f;
-  //valores brutos
+  // Valores brutos
   float acc_bruta_x = ax_g * 9.80665f; 
   float acc_bruta_y = ay_g * 9.80665f;
   float acc_bruta_z = az_g * 9.80665f;
 
-  //dados da calibragem adicionados aos valores obtidos + relação com gravidade terrestre  
+  // Dados da calibragem adicionados aos valores obtidos + relação com gravidade terrestre  
   convertido_acc_x = ((float)acc_x - media_acc_x) * 9.80665f / 16384.0f;
   convertido_acc_y = ((float)acc_y - media_acc_y) * 9.80665f / 16384.0f;
   convertido_acc_z = ((float)acc_z - media_acc_z) * 9.80665f / 16384.0f;
@@ -173,7 +173,7 @@ void MPU6500::MPUcalculos(float mag_x, float mag_y, float mag_z, bool mag_valido
   float convertido_gyro_y = ((float)gyro_y - media_gyro_y) / 131.0f;
   float convertido_gyro_z = ((float)gyro_z - media_gyro_z) / 131.0f;
 
-  //chamada do filtro da AHRS, e decide a configuração 9DOF (+ magnetometro) OU 6DOF sem magnetometro
+  // Chamada do filtro da AHRS, e decide a configuração 9DOF (+ magnetometro) OU 6DOF sem magnetometro
   if (mag_valido)
     filter.update(convertido_gyro_x, convertido_gyro_y, convertido_gyro_z,
                   ax_g, ay_g, az_g, mag_x, mag_y, mag_z, dt); //9 dof
@@ -185,7 +185,7 @@ void MPU6500::MPUcalculos(float mag_x, float mag_y, float mag_z, bool mag_valido
   angulo_y = filter.getPitch();
   angulo_z = filter.getYaw();
 
-  //obtém os valores em quartenários  imaginários: x, y, z e reais: w
+  //Obtém os valores em quartenários  imaginários: x, y, z e reais: w
   float q0, q1, q2, q3;
   filter.getQuaternion(&q0, &q1, &q2, &q3); //salva nela mesma
   rotacionarPorQuaternario(acc_bruta_x, acc_bruta_y, acc_bruta_z,
@@ -196,9 +196,9 @@ void MPU6500::MPUcalculos(float mag_x, float mag_y, float mag_z, bool mag_valido
   linear_y = acc_world_y - medio_world_y;
   linear_z = acc_world_z - medio_world_z;
 
-  //filtro exponencial, responsável pela suavização dos picos de valores 
+  // Filtro exponencial, responsável pela suavização dos picos de valores 
   static bool filtro_inicializado = false;
-  //inicial não iniciado ele define o paramêtro inicial, que são os próprios valores calculados previamente
+  // Inicial não iniciado ele define o paramêtro inicial, que são os próprios valores calculados previamente
   if (!filtro_inicializado)
   {
     filtro_x = linear_x;
@@ -239,7 +239,7 @@ bool MPU6500::calibrarMPU()
   const int amostras = 1000;
   calibrado = false;
 
-  #if defined(STM32_DEBUG_UART)
+  #if defined(ESP32_DEBUG_SERIAL)
   Serial.println("===============================================================");
   Serial.println("Calibrando...");
   Serial.println("NAO MOVA O MPU!");
@@ -285,7 +285,7 @@ bool MPU6500::calibrarMPU()
     if (!lerMPU())
         return false;
 
-    //Calibração, relativa aos vetores relativos à gravidade
+    // Calibração, relativa aos vetores relativos à gravidade
     float ax_g = (float)acc_x / 16384.0f;
     float ay_g = (float)acc_y / 16384.0f;
     float az_g = (float)acc_z / 16384.0f;
@@ -319,7 +319,7 @@ bool MPU6500::calibrarMPU()
 
   calibrado = true;
 
-  #if defined(STM32_DEBUG_UART)
+  #if defined(ESP32_DEBUG_SERIAL)
   Serial.println("==============================");
   Serial.println(" CALIBRACAO CONCLUIDA");
   Serial.println("==============================");

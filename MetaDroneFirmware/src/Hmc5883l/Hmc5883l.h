@@ -51,6 +51,7 @@ private:
     uint8_t calibracao_status = SENSOR_AUSENTE;
     bool sensor_pronto = false;
     bool calibracao_valida = false;
+    bool storage_pronto = false;
 
     static constexpr uint32_t IDENTIFICADOR = 0x4D414731; //você escolhe, por curiosidade, em ASCII 0x4D é M, 0x41 é A, 0x47 é G e 0x31 é 1: MAG1
     static constexpr uint16_t CALIBRACAO_VERSAO = 1;

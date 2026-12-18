@@ -7,11 +7,11 @@
 #ifndef MPU_H
 #define MPU_H
 
-//pinos mpu STM
-#define PINO_SCK   PA5
-#define PINO_MISO  PA6
-#define PINO_MOSI  PA7
-#define CS_MPU     PA4
+// DOIT ESP32 DevKit V1 SPI wiring for the MPU6500.
+#define PINO_SCK   18
+#define PINO_MISO  19
+#define PINO_MOSI  23
+#define CS_MPU      5
 
 // O MPU6500 deste projeto usa SPI; MPU_ID é o valor esperado de WHO_AM_I.
 #define MPU_ID          0x70

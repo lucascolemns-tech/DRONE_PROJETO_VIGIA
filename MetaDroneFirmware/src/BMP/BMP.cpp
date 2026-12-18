@@ -69,12 +69,16 @@ bool BMP::lerCalibracao()
   mc  = readS16(&c[18]);
   md  = readS16(&c[20]);
 
-  bool todosZERO = true;
-  bool todosUM = true;
-  //for "value : x" para cada valor do array c, verifica se todos são 0x00 ou 0xFF, repete a cada valor do array c
-  for (uint8_t value : c) { todosZERO = todosZERO && (value == 0x00); todosUM = todosUM && (value == 0xFF); }
-  bool checagem = (!todosZERO && !todosUM && ac4 != 0 && ac5 != 0 && ac6 != 0 && md != 0);
-  return checagem;
+  // Bosch specifies that none of the 11 EEPROM coefficient words may be 0 or
+  // 0xFFFF. Check each word (including signed coefficients' raw bit patterns),
+  // not just whether the entire block is all zero/all ones.
+  for (uint8_t i = 0; i < 11; ++i)
+  {
+    const uint16_t coeficiente = readU16(&c[i * 2]);
+    if (coeficiente == 0x0000 || coeficiente == 0xFFFF)
+      return false;
+  }
+  return true;
 }
 
 bool BMP::iniciarTemperatura() //definir os parâmetros de tempo para conversão da temperatura, e iniciar a conversão
@@ -109,21 +113,29 @@ bool BMP::concluirTemperatura()
   if (denominador == 0) //evitar divisão por 0
     return false;
 
-  const int64_t x2 = (static_cast<int64_t>(mc) << 11) / denominador;
+  const int64_t x2 = (static_cast<int64_t>(mc) * 2048) / denominador;
   const int64_t newB5 = x1 + x2;
   if (newB5 < INT32_MIN || newB5 > INT32_MAX)
     return false; //não permite que ultrapase valores 
 
-  b5 = static_cast<int32_t>(newB5); //operações entre valores unsigned e signed
-  const int32_t temperaturaT = (b5 + 8) >> 4;
-  temperatura           = static_cast<float>(temperaturaT) / 10.0f;
+  const int32_t temperaturaT = (static_cast<int32_t>(newB5) + 8) >> 4;
+  const float temperaturaNova = static_cast<float>(temperaturaT) / 10.0f;
+  if (!isfinite(temperaturaNova) || temperaturaNova < -40.0f || temperaturaNova > 85.0f)
+    return false;
+
+  b5 = static_cast<int32_t>(newB5);
+  temperatura = temperaturaNova;
+  temperatura_valida = true;
   ultima_temperatura_ms = millis();
-  return isfinite(temperatura) && temperatura >= -40.0f && temperatura <= 85.0f; //verifica se o valor é real
+  return true;
 }
 
 //função para compensar a pressão, com base na temperatura
 bool BMP::concluirPressao()
 {
+  if (!temperatura_valida)
+    return false;
+
   uint8_t brutalidade[3];
   if (!lerRegistradores(REG_DATA, brutalidade, sizeof(brutalidade)))
     return false;
@@ -137,7 +149,7 @@ bool BMP::concluirPressao()
   int64_t x1 = (static_cast<int64_t>(b2) * ((b6 * b6) >> 12)) >> 11;
   int64_t x2 = (static_cast<int64_t>(ac2) * b6) >> 11;
   int64_t x3 = x1 + x2;
-  const int64_t b3 = (((static_cast<int64_t>(ac1) * 4 + x3) << OSS) + 2) >> 2;
+  const int64_t b3 = (((static_cast<int64_t>(ac1) * 4 + x3) * (1LL << OSS)) + 2) >> 2;
 
   x1 = (static_cast<int64_t>(ac3) * b6) >> 13;
   x2 = (static_cast<int64_t>(b1) * ((b6 * b6) >> 12)) >> 16;
@@ -148,17 +160,18 @@ bool BMP::concluirPressao()
     return false;
 
   const uint64_t b4 = (static_cast<uint64_t>(ac4) * static_cast<uint64_t>(b4Factor)) >> 15;
-  if (b4 == 0 || b3 < 0 || uncompensatedPressure < static_cast<uint64_t>(b3))
+  const int64_t pressureDelta = static_cast<int64_t>(uncompensatedPressure) - b3;
+  if (b4 == 0 || pressureDelta <= 0)
     return false;
 
-  const uint64_t b7 = (static_cast<uint64_t>(uncompensatedPressure) - static_cast<uint64_t>(b3)) * (50000U >> OSS);
+  const uint64_t b7 = static_cast<uint64_t>(pressureDelta) * (50000U >> OSS);
   int64_t pressure = (b7 < 0x80000000ULL) ? static_cast<int64_t>((b7 * 2U) / b4) : static_cast<int64_t>((b7 / b4) * 2U);
 
   x1 = ((pressure >> 8) * (pressure >> 8) * 3038) >> 16;
   x2 = (-7357 * pressure) >> 16;
   pressure += (x1 + x2 + 3791) >> 4;
 
-  if (pressure < 30000 || pressure > 120000)
+  if (pressure < 30000 || pressure > 110000)
     return false;
 
   pressao                 = static_cast<float>(pressure);
@@ -170,15 +183,20 @@ bool BMP::concluirPressao()
 bool BMP::inicializar()
 {
   amostra_valida = false;
+  temperatura_valida = false;
   temperatura = 0.0f;
   pressao = 0.0f;
+  tempo_ultima_amostra_ms = 0;
+  ultima_temperatura_ms = 0;
+  conversao_pronta_ms = 0;
+  b5 = 0;
   conversao = Conversao_respectiva::None; //atribui o valor de conversão como nenhum, para que seja iniciado a conversão de temperatura e pressão
   _endereco = BMP180_I2C_ADDRESS; //força o endereço padrão, é meio q para caso tenha passado o endereço errado no construtor
   uint8_t id = 0;
 
   if (!lerRegistrador(REG_CHIP_ID, id))
   {
-    #if defined(STM32_DEBUG_UART)
+    #if defined(ESP32_DEBUG_SERIAL)
       Serial.println("BMP180 NACK em 0x77"); //retornar o valor lido pela função de chamada
     #endif
       return false;
@@ -186,7 +204,7 @@ bool BMP::inicializar()
 
   if (id != BMP180_CHIP_ID)
   {
-    #if defined(STM32_DEBUG_UART)
+    #if defined(ESP32_DEBUG_SERIAL)
       Serial.print("BMP180 chip ID incorreto: 0x");
       if (id < 0x10) Serial.print('0');
       Serial.println(id, HEX);
@@ -196,13 +214,13 @@ bool BMP::inicializar()
 
   if (!lerCalibracao())
   {
-    #if defined(STM32_DEBUG_UART)
+    #if defined(ESP32_DEBUG_SERIAL)
       Serial.println("BMP180 calibracao invalida");
     #endif
       return false;
   }
 
-  #if defined(STM32_DEBUG_UART)
+  #if defined(ESP32_DEBUG_SERIAL)
     Serial.println("BMP180 detectado (ID=0x55), OSS=1"); //endereço padrão, modo de operação
   #endif
     return iniciarTemperatura();
@@ -217,7 +235,7 @@ bool BMP::lerBMP()
     if (conversao == Conversao_respectiva::None) //atribui o valor de conversão como nenhum, para que seja iniciado a conversão de temperatura e pressão
     {
       const bool iniciado =
-          (now - ultima_temperatura_ms >= BMP180_TEMPERATURE_REFRESH_MS)
+          (!temperatura_valida || now - ultima_temperatura_ms >= BMP180_TEMPERATURE_REFRESH_MS)
               ? iniciarTemperatura() : iniciarPressao(); //gerencia o tempo que vai ler a temperatura e a pressão, se o tempo de leitura da temperatura for maior que 1s, inicia a leitura da temperatura, caso contrário, inicia a leitura da pressão
       return iniciado || amostra_fresca; //após a conversão, retorna se a amostra é válida ou não
     }

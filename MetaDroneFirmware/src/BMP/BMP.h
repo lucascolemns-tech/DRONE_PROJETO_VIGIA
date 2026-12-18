@@ -41,6 +41,7 @@ private:
 
   uint8_t _endereco;
   bool amostra_valida = false;
+  bool temperatura_valida = false;
   unsigned long tempo_ultima_amostra_ms = 0;
   unsigned long conversao_pronta_ms = 0;
   unsigned long ultima_temperatura_ms = 0;

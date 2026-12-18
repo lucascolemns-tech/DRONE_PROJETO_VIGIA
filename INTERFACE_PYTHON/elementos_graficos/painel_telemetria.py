@@ -12,7 +12,7 @@ class PainelTelemetria(ctk.CTkFrame):
 
         ctk.CTkLabel(self, text="TELEMETRIA", font=FONTE_TELEMETRIA,
                      text_color="#000000").pack(pady=(6, 2))
-        self.link_status = ctk.CTkLabel(self, text="AGUARDANDO STM32", text_color="#B45309")
+        self.link_status = ctk.CTkLabel(self, text="AGUARDANDO ESP32", text_color="#B45309")
         self.link_status.pack(pady=(0, 4))
 
         corpo = ctk.CTkFrame(self, fg_color="transparent")
@@ -36,8 +36,6 @@ class PainelTelemetria(ctk.CTkFrame):
         #Baromêtro
         self._secao("BARÔMETRO")
         self._linha_valores("temp", "Temp", None, None)
-        self._secao("OUTROS SENSORES")
-        self._linha_valores("tensao", "Bateria", "gps_alt", "GPS alt")
         #Motores
         self._secao("MOTORES")
         self._linha_motores_duplos("m1", "m2")
@@ -121,23 +119,39 @@ class PainelTelemetria(ctk.CTkFrame):
         progresso_mag = max(0.0, min(100.0, dados.get("mag_progress", 0.0)))
         self.mag_progress.set(progresso_mag / 100.0 if status_mag == 1 else (1.0 if status_mag == 2 else 0.0))
         if status_mag == 1:
-            texto_mag, cor_mag = f"Calibrando bússola: {progresso_mag:.0f}%", "#B45309"
+            texto_mag, cor_mag = (
+                f"Calibrando bússola: {progresso_mag:.0f}% · gire em todos os eixos",
+                "#B45309",
+            )
         elif status_mag == 2:
             texto_mag, cor_mag = "Bússola calibrada · rumo magnético", "#15803D"
         elif status_mag == 3:
-            texto_mag, cor_mag = "Calibração falhou · repita em todos os eixos", "#B91C1C"
+            texto_mag, cor_mag = (
+                "Calibração falhou · gire em 3D, longe de metal e ímãs",
+                "#B91C1C",
+            )
         elif status_mag == 4:
             texto_mag, cor_mag = "Magnetômetro não detectado", "#B91C1C"
         elif status_mag == 5:
             texto_mag, cor_mag = "Bússola desabilitada no firmware", "#6B7280"
         else:
-            texto_mag, cor_mag = "Bússola sem calibração", "#B45309"
+            texto_mag, cor_mag = (
+                "Bússola sem calibração · clique calibrar e gire em 3D por 25 s",
+                "#B45309",
+            )
         self.mag_status.configure(text=texto_mag, text_color=cor_mag)
 
         if not dados.get("link_ok", False):
-            self.limpar("STM32 SEM TELEMETRIA")
+            self.link_status.configure(text="ESP32 SEM TELEMETRIA", text_color="#B91C1C")
+            for label in self.labels.values():
+                label.configure(text="--")
+            for barra in self.barras.values():
+                barra.set(0)
             return
-        if dados.get("sistema_pronto", False):
+        estado_voo = dados.get("estado_voo", 0)
+        if estado_voo == 2:
+            self.link_status.configure(text="VOANDO · PID ATIVO", text_color="#15803D")
+        elif dados.get("sistema_pronto", False):
             self.link_status.configure(text="SENSORES OK", text_color="#15803D")
         else:
             # Dados válidos podem chegar mesmo quando o sistema não está pronto
@@ -151,9 +165,6 @@ class PainelTelemetria(ctk.CTkFrame):
         self.labels["alt"].configure(text=f"{dados['alt']:.3f}m")
         self.labels["vel"].configure(text=f"{dados['vel']:+.2f}m/s")
         self.labels["temp"].configure(text=f"{dados['temp']:.1f}°C")
-        self.labels["tensao"].configure(text="N/A" if dados["tensao"] < 0 else f"{dados['tensao']:.2f}V")
-        self.labels["gps_alt"].configure(text=f"{dados['gps_alt']:.1f}m")
-
         for m in ("m1", "m2", "m3", "m4"):
             v = dados[m]
             self.labels[m].configure(text=f"{v:.0f}")

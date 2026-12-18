@@ -61,10 +61,10 @@ public:
     float p10 = chute_P[1][0], p11 = chute_P[1][1];
 
     //Teorema de Bayes, calculo da covariância, basicamente a cada vez que você faz uma nova medida sua incerteza tende a dimunuir  
-    chute_P[0][0] = (1 - k[0]) * p00;            // Nova incerteza da altura
-    chute_P[0][1] = (1 - k[0]) * p01;            // Nova correlação
-    chute_P[1][0] = -k[1] * p00 + p10;           // Nova correlação (simétrica)
-    chute_P[1][1] = -k[1] * p01 + p11;           // Nova incerteza da velocidade
+    chute_P[0][0] = (1 - k[0]) * p00;  // Nova incerteza da altura
+    chute_P[0][1] = (1 - k[0]) * p01;  // Nova correlação
+    chute_P[1][0] = -k[1] * p00 + p10; // Nova correlação (simétrica)
+    chute_P[1][1] = -k[1] * p01 + p11; // Nova incerteza da velocidade
 }
   float getAlt() const { return x[0]; }
   float getVel() const { return x[1]; }
