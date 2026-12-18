@@ -8,6 +8,11 @@ Projeto experimental de drone com interface de operação em Python e firmware P
 - [`MetaDroneFirmware/`](MetaDroneFirmware/): firmware PlatformIO para `esp32doit-devkit-v1` (ESP32), organizado por aplicação, voo, conectividade, sensores e controle.
 - [`docs/`](docs/): guias de configuração, arquitetura e limites conhecidos.
 
+## Histórico e próximos passos
+
+- [Histórico do desenvolvimento em 2026](2026/README.md)
+- [Planejamento aberto para 2027](2027/README.md)
+
 A interface envia comandos TCP ao ESP32 na porta `1244`. O firmware executa os módulos do drone no ESP32 e fornece telemetria; a interface configura o stream em `http://<IP_DO_ESP32>:81/stream`. Consulte [arquitetura e protocolo](docs/arquitetura-e-protocolo.md) antes de alterar essas interfaces.
 
 ## Requisitos e início rápido
